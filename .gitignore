@@ -1,0 +1,24 @@
+# Environment files - never upload secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+
+# Build files
+dist/
+build/
+
+# Testing
+coverage/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Salesforce
+.sf/
