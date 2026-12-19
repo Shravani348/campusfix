@@ -1,4 +1,4 @@
-﻿const User = require("../models/User");
+const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
@@ -17,7 +17,8 @@ const generateToken = (user) => {
 // Register a new reporter.
 const register = async (req, res) => {
   try {
-    const { name, email, password, designation } = req.body;
+    const { name, password, designation } = req.body;
+    const email = req.body.email?.trim().toLowerCase();
 
     // Check whether the email is already registered.
     const existingUser = await User.findOne({ email });
@@ -68,7 +69,8 @@ const register = async (req, res) => {
 // Log in an existing user.
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { password } = req.body;
+    const email = req.body.email?.trim().toLowerCase();
 
     const user = await User.findOne({ email });
 
@@ -117,4 +119,36 @@ const login = async (req, res) => {
   }
 };
 
-module.exports = { register, login };
+// Return the authenticated user's current profile and role from MongoDB.
+const getCurrentUser = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select("-passwordHash");
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Account no longer exists",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        designation: user.designation,
+      },
+    });
+  } catch (error) {
+    console.error("Get current user error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load user profile",
+    });
+  }
+};
+
+module.exports = { register, login, getCurrentUser };

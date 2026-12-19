@@ -78,13 +78,14 @@ describe("CampusFix Technician Status API", () => {
       .send({ technicianId });
   });
 
-  test("Assigned technician should update ticket to in_progress and resolved", async () => {
+  test("Assigned technician should update ticket to in_progress and resolved with timestamp", async () => {
     const progressResponse = await request(app)
       .patch(`/api/tickets/${ticketId}/status`)
       .set("Authorization", `Bearer ${technicianToken}`)
       .send({ status: "in_progress" });
 
     expect(progressResponse.statusCode).toBe(200);
+    expect(progressResponse.body.ticket.status).toBe("in_progress");
 
     const resolvedResponse = await request(app)
       .patch(`/api/tickets/${ticketId}/status`)
@@ -92,6 +93,43 @@ describe("CampusFix Technician Status API", () => {
       .send({ status: "resolved" });
 
     expect(resolvedResponse.statusCode).toBe(200);
+    expect(resolvedResponse.body.ticket.status).toBe("resolved");
+    expect(resolvedResponse.body.ticket.resolvedAt).toBeTruthy();
+  });
+
+  test("Should reject invalid status transitions and invalid ticket IDs", async () => {
+    // Cannot jump directly from assigned to resolved
+    const skipResponse = await request(app)
+      .patch(`/api/tickets/${ticketId}/status`)
+      .set("Authorization", `Bearer ${technicianToken}`)
+      .send({ status: "resolved" });
+
+    expect(skipResponse.statusCode).toBe(400);
+
+    // Cannot pass unsupported status
+    const badStatusResponse = await request(app)
+      .patch(`/api/tickets/${ticketId}/status`)
+      .set("Authorization", `Bearer ${technicianToken}`)
+      .send({ status: "closed" });
+
+    expect(badStatusResponse.statusCode).toBe(400);
+
+    // Invalid ObjectId
+    const badIdResponse = await request(app)
+      .patch("/api/tickets/not-a-valid-id/status")
+      .set("Authorization", `Bearer ${technicianToken}`)
+      .send({ status: "in_progress" });
+
+    expect(badIdResponse.statusCode).toBe(400);
+  });
+
+  test("Reporter should not be allowed to update technician ticket status", async () => {
+    const response = await request(app)
+      .patch(`/api/tickets/${ticketId}/status`)
+      .set("Authorization", `Bearer ${reporterToken}`)
+      .send({ status: "in_progress" });
+
+    expect(response.statusCode).toBe(403);
   });
 
   test("Unassigned technician should not update another technician's ticket", async () => {

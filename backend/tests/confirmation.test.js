@@ -89,13 +89,46 @@ describe("CampusFix Resolution Confirmation API", () => {
       .send({ status: "resolved" });
   });
 
-  test("Original reporter should be able to close a resolved ticket", async () => {
+  test("Original reporter should be able to close a resolved ticket and persist it", async () => {
+    const Ticket = require("../models/Ticket");
+    const ActivityLog = require("../models/ActivityLog");
+
     const response = await request(app)
       .patch(`/api/tickets/${ticketId}/confirm`)
       .set("Authorization", `Bearer ${reporterToken}`);
 
     expect(response.statusCode).toBe(200);
     expect(response.body.success).toBe(true);
+    expect(response.body.ticket.status).toBe("closed");
+
+    const updatedTicket = await Ticket.findById(ticketId).lean();
+    expect(updatedTicket.status).toBe("closed");
+
+    const logEntry = await ActivityLog.findOne({
+      ticketId,
+      action: "TICKET_RESOLUTION_CONFIRMED",
+    });
+    expect(logEntry).toBeTruthy();
+
+    // Reject duplicate confirmation on an already closed ticket.
+    const duplicateResponse = await request(app)
+      .patch(`/api/tickets/${ticketId}/confirm`)
+      .set("Authorization", `Bearer ${reporterToken}`);
+    expect(duplicateResponse.statusCode).toBe(400);
+  });
+
+  test("Should not allow confirming non-resolved complaints", async () => {
+    const Ticket = require("../models/Ticket");
+
+    for (const status of ["open", "assigned", "in_progress"]) {
+      await Ticket.findByIdAndUpdate(ticketId, { status });
+
+      const response = await request(app)
+        .patch(`/api/tickets/${ticketId}/confirm`)
+        .set("Authorization", `Bearer ${reporterToken}`);
+
+      expect(response.statusCode).toBe(400);
+    }
   });
 
   test("Another reporter should not close someone else's ticket", async () => {

@@ -1,9 +1,13 @@
-﻿const express = require("express");
+const express = require("express");
 const { body } = require("express-validator");
-const { register, login } = require("../controllers/authController");
+const { register, login, getCurrentUser } = require("../controllers/authController");
+const { protect } = require("../middleware/authMiddleware");
 const validateRequest = require("../middleware/validateRequest");
 
 const router = express.Router();
+
+// Return the currently authenticated user's profile and role.
+router.get("/me", protect, getCurrentUser);
 
 // Register a new user.
 router.post(

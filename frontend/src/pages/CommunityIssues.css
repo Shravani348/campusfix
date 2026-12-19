@@ -1,0 +1,355 @@
+/* Community Issues page layout. */
+.community-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Page heading. */
+.community-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.community-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--brand-700);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.community-heading h1 {
+  margin: 0 0 8px;
+  color: var(--text-primary);
+  font-size: 27px;
+}
+
+.community-heading p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* Refresh action. */
+.community-refresh,
+.community-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.community-refresh:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Community count summary. */
+.community-summary {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+}
+
+.community-summary-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--brand-50);
+  color: var(--brand-700);
+}
+
+.community-summary div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.community-summary span {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.community-summary strong {
+  color: var(--text-primary);
+  font-size: 23px;
+}
+
+/* Search and category controls. */
+.community-filters {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+}
+
+.community-search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+}
+
+.community-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+}
+
+.community-filters select {
+  min-width: 180px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+}
+
+/* Responsive complaint card grid. */
+.community-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.community-ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-width: 0;
+  padding: 20px;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.community-ticket:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.community-ticket-top,
+.community-ticket-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.community-category,
+.community-status,
+.community-priority {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.community-category {
+  background: var(--brand-50);
+  color: var(--brand-700);
+}
+
+.community-status {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.status-open {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.status-assigned {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.status-in_progress {
+  background: #fefce8;
+  color: #a16207;
+}
+
+.status-resolved,
+.status-closed {
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.community-ticket h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.community-description {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.community-ticket-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+}
+
+.community-ticket-meta span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.community-ticket-meta strong {
+  color: var(--text-primary);
+}
+
+.community-priority {
+  background: #f1f5f9;
+  color: #475569;
+  text-transform: capitalize;
+}
+
+.priority-high,
+.priority-critical {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.priority-medium {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.priority-low {
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.community-ticket-id {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+/* Loading, error and empty states. */
+.community-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 230px;
+  padding: 28px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.community-state h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 16px;
+}
+
+.community-state p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.community-action {
+  background: var(--brand-700);
+  border-color: var(--brand-700);
+  color: white;
+}
+
+.community-spinner {
+  animation: community-spin 1s linear infinite;
+}
+
+@keyframes community-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.community-results {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* Tablet and mobile layouts. */
+@media (max-width: 900px) {
+  .community-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .community-heading {
+    flex-direction: column;
+  }
+
+  .community-filters {
+    flex-direction: column;
+  }
+
+  .community-filters select {
+    width: 100%;
+  }
+
+  .community-heading h1 {
+    font-size: 23px;
+  }
+}
+
+/* Style the button that opens full complaint details. */
+.community-view-button {
+  padding: 8px 14px;
+  border: 1px solid var(--brand-700);
+  border-radius: var(--radius-md);
+  background: var(--brand-700);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.community-view-button:hover {
+  background: var(--brand-800);
+}
+

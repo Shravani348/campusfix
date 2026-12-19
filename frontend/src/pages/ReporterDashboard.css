@@ -1,0 +1,385 @@
+﻿/* Main reporter dashboard container. */
+.reporter-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Dashboard heading and refresh button. */
+.dashboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.dashboard-eyebrow {
+  color: var(--brand-600);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+}
+
+.dashboard-heading h1 {
+  margin: 7px 0 5px;
+  color: var(--text-primary);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.dashboard-heading p,
+.section-heading p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.dashboard-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dashboard-refresh:hover {
+  background: var(--brand-50);
+  border-color: var(--brand-100);
+}
+
+.dashboard-refresh:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Four-column dashboard statistics. */
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.dashboard-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+  padding: 21px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.stat-icon.blue {
+  background: #eaf0ff;
+  color: #4169d8;
+}
+
+.stat-icon.orange {
+  background: #fff3e6;
+  color: #d98225;
+}
+
+.stat-icon.green {
+  background: #e7f7ee;
+  color: #24965b;
+}
+
+.stat-icon.red {
+  background: #ffeded;
+  color: #d94c4c;
+}
+
+.dashboard-stat-card p {
+  margin: 0 0 7px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.dashboard-stat-card h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 25px;
+  font-weight: 700;
+}
+
+/* Recent reports section. */
+.recent-reports {
+  overflow: hidden;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-heading h2 {
+  margin: 0 0 6px;
+  color: var(--text-primary);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.report-count {
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: var(--brand-50);
+  color: var(--brand-700);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Scrollable table for smaller screens. */
+.reports-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.reports-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.reports-table th {
+  padding: 14px 18px;
+  background: #f9fafc;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+}
+
+.reports-table td {
+  padding: 17px 18px;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.reports-table tbody tr:hover {
+  background: #fafbff;
+}
+
+.ticket-title {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+/* Priority and ticket status indicators. */
+.priority-badge,
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.priority-badge.low {
+  background: #eef2f6;
+  color: #64748b;
+}
+
+.priority-badge.medium {
+  background: #fff5df;
+  color: #a66a10;
+}
+
+.priority-badge.high {
+  background: #fff0e5;
+  color: #c46b1c;
+}
+
+.priority-badge.critical {
+  background: #ffebeb;
+  color: #d13e3e;
+}
+
+.status-badge.open {
+  background: #edf2ff;
+  color: #4266c5;
+}
+
+.status-badge.assigned {
+  background: #f1edff;
+  color: #7654c7;
+}
+
+.status-badge.in_progress {
+  background: #fff5df;
+  color: #a66a10;
+}
+
+.status-badge.resolved,
+.status-badge.closed {
+  background: #e8f7ee;
+  color: #238653;
+}
+
+.ticket-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.ticket-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* Loading, empty and error states. */
+.dashboard-message,
+.dashboard-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 52px 20px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.dashboard-empty svg {
+  margin-bottom: 12px;
+  color: var(--brand-600);
+}
+
+.dashboard-empty h3 {
+  margin: 0 0 7px;
+  color: var(--text-primary);
+  font-size: 16px;
+}
+
+.dashboard-empty p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.dashboard-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  border: 1px solid #f3caca;
+  border-radius: var(--radius-md);
+  background: #fff5f5;
+  color: #b83d3d;
+  font-size: 13px;
+}
+
+.dashboard-error button {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: #a52e2e;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Tablet layout. */
+@media (max-width: 1100px) {
+  .dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile layout. */
+@media (max-width: 600px) {
+  .reporter-dashboard {
+    gap: 20px;
+  }
+
+  .dashboard-heading {
+    align-items: flex-start;
+  }
+
+  .dashboard-heading h1 {
+    font-size: 24px;
+  }
+
+  .dashboard-heading p {
+    max-width: 250px;
+    line-height: 1.5;
+  }
+
+  .dashboard-refresh {
+    padding: 9px;
+    font-size: 0;
+  }
+
+  .dashboard-refresh svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .dashboard-stats {
+    gap: 11px;
+  }
+
+  .dashboard-stat-card {
+    gap: 10px;
+    padding: 14px 11px;
+  }
+
+  .stat-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .dashboard-stat-card p {
+    font-size: 11px;
+  }
+
+  .dashboard-stat-card h2 {
+    font-size: 21px;
+  }
+
+  .section-heading {
+    padding: 18px 16px;
+  }
+
+  .reports-table th,
+  .reports-table td {
+    padding: 13px 14px;
+  }
+}

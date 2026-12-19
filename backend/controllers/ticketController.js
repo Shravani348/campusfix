@@ -1,4 +1,4 @@
-﻿const Ticket = require("../models/Ticket");
+const Ticket = require("../models/Ticket");
 const ActivityLog = require("../models/ActivityLog");
 
 const {
@@ -104,12 +104,27 @@ const getTickets = async (req, res) => {
   try {
     const filter = getVisibilityFilter(req.user);
 
-    if (req.query.status) {
+    const validStatuses = ["open", "assigned", "in_progress", "resolved", "closed"];
+    if (req.query.status && validStatuses.includes(req.query.status)) {
       filter.status = req.query.status;
     }
 
-    if (req.query.category) {
+    const validCategories = [
+      "electrical",
+      "plumbing",
+      "cleanliness",
+      "infrastructure",
+      "network",
+      "safety",
+      "other",
+    ];
+    if (req.query.category && validCategories.includes(req.query.category)) {
       filter.category = req.query.category;
+    }
+
+    const validPriorities = ["low", "medium", "high", "critical"];
+    if (req.query.priority && validPriorities.includes(req.query.priority)) {
+      filter.priority = req.query.priority;
     }
 
     const tickets = await Ticket.find(filter)
@@ -160,6 +175,7 @@ const getTicketById = async (req, res) => {
     const isOwnerOfRestrictedTicket =
       req.user.role === "reporter" &&
       ticket.visibility === "restricted" &&
+      ticket.reportedBy &&
       ticket.reportedBy._id.toString() === req.user.id;
 
     if (

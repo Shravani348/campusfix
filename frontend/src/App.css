@@ -1,0 +1,41 @@
+/* CampusFix application styles.
+   Component-specific styles will be added in their respective CSS files. */
+
+/* Keep the application root full-height. */
+#root {
+  min-height: 100vh;
+}
+
+/* Shared page layout. */
+.app-shell {
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* Consistent content width and spacing. */
+.page-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 28px 32px;
+}
+
+/* Reusable white surface. */
+.surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Secondary text utility. */
+.muted {
+  color: var(--text-secondary);
+}
+
+/* Responsive page spacing. */
+@media (max-width: 768px) {
+  .page-container {
+    padding: 20px 16px;
+  }
+}

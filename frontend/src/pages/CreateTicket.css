@@ -1,0 +1,336 @@
+
+/* Main report page layout. */
+.create-ticket-page {
+  max-width: 1100px;
+}
+
+/* Page heading and introduction. */
+.create-ticket-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+
+.create-ticket-eyebrow {
+  color: var(--brand-600);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.create-ticket-heading h1 {
+  margin: 8px 0;
+  color: var(--text-primary);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.create-ticket-heading p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.create-ticket-heading-icon {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+
+/* Main form surface. */
+.create-ticket-form {
+  padding: 30px;
+}
+
+/* Form section headings. */
+.create-ticket-section-heading {
+  margin: 4px 0 22px;
+}
+
+.create-ticket-section-heading:not(:first-child) {
+  margin-top: 32px;
+}
+
+.create-ticket-section-heading h2 {
+  margin: 0 0 6px;
+  color: var(--text-primary);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.create-ticket-section-heading p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* Form field layout. */
+.create-ticket-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.create-ticket-field label {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.create-ticket-field input,
+.create-ticket-field select,
+.create-ticket-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.create-ticket-field textarea {
+  min-height: 125px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.create-ticket-field input::placeholder,
+.create-ticket-field textarea::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+.create-ticket-field input:focus,
+.create-ticket-field select:focus,
+.create-ticket-field textarea:focus {
+  border-color: var(--brand-600);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.create-ticket-helper {
+  color: var(--text-secondary);
+  font-size: 11px;
+  text-align: right;
+}
+
+/* Two-column form fields. */
+.create-ticket-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* Shared button styles. */
+.primary-button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 10px 17px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.primary-button {
+  border: 1px solid var(--brand-700);
+  background: var(--brand-700);
+  color: #ffffff;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: var(--brand-800);
+}
+
+.secondary-button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.secondary-button:hover:not(:disabled) {
+  border-color: var(--brand-600);
+  color: var(--brand-600);
+}
+
+.primary-button:disabled,
+.secondary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Duplicate detection section. */
+.duplicate-check-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 28px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--brand-50);
+}
+
+.duplicate-check-section h3,
+.duplicate-results h3 {
+  margin: 0 0 6px;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.duplicate-check-section p,
+.duplicate-results > p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Duplicate search results. */
+.duplicate-results {
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.duplicate-ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background, #f8fafc);
+}
+
+.duplicate-ticket strong {
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.duplicate-ticket span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* Empty duplicate result state. */
+.no-duplicates {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--success, #15803d);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* API success and error messages. */
+.create-ticket-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 13px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.error-message {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.success-message {
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+/* Final form action. */
+.create-ticket-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+/* Loading icon animation. */
+.loading-icon {
+  animation: create-ticket-spin 1s linear infinite;
+}
+
+@keyframes create-ticket-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Tablet and mobile responsiveness. */
+@media (max-width: 768px) {
+  .create-ticket-form {
+    padding: 22px 18px;
+  }
+
+  .create-ticket-heading h1 {
+    font-size: 24px;
+  }
+
+  .create-ticket-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .duplicate-check-section {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .duplicate-check-section button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .create-ticket-heading-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .create-ticket-heading h1 {
+    font-size: 21px;
+  }
+
+  .create-ticket-form {
+    padding: 18px 14px;
+  }
+
+  .create-ticket-actions button {
+    width: 100%;
+  }
+}

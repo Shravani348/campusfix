@@ -67,4 +67,62 @@ describe("CampusFix Admin Analytics API", () => {
 
     expect(response.statusCode).toBe(403);
   });
+
+  test("Admin should receive only users with technician role and no password hashes", async () => {
+    const User = require("../models/User");
+
+    await User.create({
+      name: "Real Technician",
+      email: "realtech@test.com",
+      passwordHash: "secret-hash-123",
+      role: "technician",
+      designation: "maintenance",
+    });
+
+    await User.create({
+      name: "Reporter Pretending",
+      email: "fake@test.com",
+      passwordHash: "secret-hash-456",
+      role: "reporter",
+      designation: "Technician",
+    });
+
+    const response = await request(app)
+      .get("/api/admin/technicians")
+      .set("Authorization", `Bearer ${adminToken}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.count).toBe(1);
+    expect(response.body.technicians[0].name).toBe("Real Technician");
+    expect(response.body.technicians[0].role).toBe("technician");
+    expect(response.body.technicians[0].passwordHash).toBeUndefined();
+    expect(response.body.technicians[0].activeCount).toBe(0);
+  });
+
+  test("Reporter and technician should not access admin technicians endpoint", async () => {
+    const User = require("../models/User");
+    const tech = await User.create({
+      name: "Tech User",
+      email: "techuser@test.com",
+      passwordHash: "test-hash",
+      role: "technician",
+    });
+
+    const techToken = jwt.sign(
+      { userId: tech._id.toString(), role: "technician" },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" }
+    );
+
+    const reporterResponse = await request(app)
+      .get("/api/admin/technicians")
+      .set("Authorization", `Bearer ${reporterToken}`);
+    expect(reporterResponse.statusCode).toBe(403);
+
+    const techResponse = await request(app)
+      .get("/api/admin/technicians")
+      .set("Authorization", `Bearer ${techToken}`);
+    expect(techResponse.statusCode).toBe(403);
+  });
 });

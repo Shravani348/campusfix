@@ -1,0 +1,316 @@
+/* Shared styles across CampusFix Admin pages */
+.admin-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.admin-eyebrow {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: var(--brand-600);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.admin-header h1 {
+  margin: 0 0 6px;
+  font-size: clamp(23px, 2.6vw, 29px);
+  color: var(--text-primary);
+  letter-spacing: -0.03em;
+}
+
+.admin-header p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Buttons */
+.admin-btn-primary,
+.admin-btn-secondary,
+.admin-btn-assign {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-btn-primary {
+  background: var(--brand-600);
+  color: #ffffff;
+  border: 1px solid var(--brand-600);
+}
+
+.admin-btn-primary:hover:not(:disabled) {
+  background: var(--brand-700);
+}
+
+.admin-btn-secondary {
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+}
+
+.admin-btn-secondary:hover:not(:disabled) {
+  background: var(--surface-secondary);
+  border-color: #cbd5e1;
+}
+
+.admin-btn-assign {
+  min-height: 36px;
+  padding: 0 12px;
+  background: var(--brand-50);
+  color: var(--brand-700);
+  border: 1px solid var(--brand-100);
+  font-size: 12.5px;
+}
+
+.admin-btn-assign:hover:not(:disabled) {
+  background: var(--brand-600);
+  color: #ffffff;
+  border-color: var(--brand-600);
+}
+
+.admin-btn-sm {
+  min-height: 34px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+
+/* Badges — consistent with CampusFix design system */
+.admin-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-status-badge.open {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.admin-status-badge.assigned {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.admin-status-badge.in_progress {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.admin-status-badge.resolved {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.admin-status-badge.closed {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.admin-priority-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-priority-badge.low {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.admin-priority-badge.medium {
+  background: #fef9c3;
+  color: #a16207;
+}
+
+.admin-priority-badge.high {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.admin-priority-badge.critical {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.admin-unassigned-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-assigned-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-risk-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.admin-risk-pill.high {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.admin-ticket-id {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Error & empty states */
+.admin-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  background: var(--danger-bg);
+  border: 1px solid #f7c7c7;
+  border-radius: var(--radius-md);
+  color: #a92828;
+  font-size: 13px;
+}
+
+.admin-error-banner svg {
+  flex-shrink: 0;
+}
+
+.admin-error-banner span {
+  flex: 1;
+}
+
+.admin-error-banner button {
+  padding: 6px 12px;
+  border: 1px solid #ebb2b2;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #a92828;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 52px 20px;
+  text-align: center;
+}
+
+.admin-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+
+.admin-empty-state h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--text-primary);
+}
+
+.admin-empty-state p {
+  max-width: 380px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.admin-loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 260px;
+  padding: 36px 20px;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+}
+
+@media (max-width: 640px) {
+  .admin-header-actions {
+    width: 100%;
+  }
+
+  .admin-header-actions > button,
+  .admin-header-actions > a {
+    flex: 1;
+  }
+}

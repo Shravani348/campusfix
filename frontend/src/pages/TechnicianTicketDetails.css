@@ -1,0 +1,395 @@
+/* Technician Complaint Details page */
+.ttd-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+}
+
+.ttd-header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ttd-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ttd-back-link:hover {
+  color: var(--brand-600);
+}
+
+.ttd-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.ttd-title-block {
+  min-width: 0;
+}
+
+.ttd-ticket-code {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: var(--brand-600);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ttd-title-block h1 {
+  margin: 0 0 6px;
+  font-size: clamp(22px, 2.5vw, 28px);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.ttd-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.ttd-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Main content grid */
+.ttd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(290px, 0.95fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.ttd-main-col,
+.ttd-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.ttd-card {
+  padding: 22px;
+  min-width: 0;
+}
+
+.ttd-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  color: var(--brand-600);
+}
+
+.ttd-card-header svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ttd-card-header h2,
+.ttd-simple-heading {
+  margin: 0;
+  font-size: 16px;
+  color: var(--text-primary);
+}
+
+.ttd-simple-heading {
+  margin-bottom: 18px;
+}
+
+.ttd-card-header p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.ttd-description {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ttd-divider {
+  height: 1px;
+  margin: 20px 0;
+  background: var(--border);
+}
+
+.ttd-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 16px;
+}
+
+.ttd-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ttd-detail-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ttd-detail-value {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+/* Workflow stepper */
+.ttd-workflow-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.ttd-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.ttd-step-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #cbd5e1;
+}
+
+.ttd-step.done {
+  color: var(--success);
+}
+
+.ttd-step.done .ttd-step-dot {
+  background: var(--success);
+}
+
+.ttd-step.current {
+  color: #c2410c;
+}
+
+.ttd-step.current .ttd-step-dot {
+  background: #ea580c;
+  box-shadow: 0 0 0 3px #ffedd5;
+}
+
+.ttd-step-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border-strong);
+  min-width: 8px;
+}
+
+.ttd-work-hint {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.ttd-completed-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  background: var(--success-bg);
+  border: 1px solid #bbf7d0;
+  border-radius: var(--radius-md);
+  color: #166534;
+}
+
+.ttd-completed-box svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ttd-completed-box div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ttd-completed-box strong {
+  font-size: 13px;
+}
+
+.ttd-completed-box span {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.ttd-work-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ttd-action-btn {
+  width: 100%;
+  min-height: 42px;
+}
+
+/* People & timeline rows */
+.ttd-person-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ttd-person-row:last-child {
+  margin-bottom: 0;
+}
+
+.ttd-person-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+}
+
+.ttd-person-icon.blue {
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+
+.ttd-person-row > div:last-child,
+.ttd-timeline-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ttd-person-row strong,
+.ttd-timeline-row strong {
+  font-size: 13px;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.ttd-person-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.ttd-timeline-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+  color: var(--brand-600);
+}
+
+.ttd-timeline-row svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Loading & error states */
+.ttd-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 320px;
+  padding: 36px 24px;
+  text-align: center;
+}
+
+.ttd-state h3 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--text-primary);
+}
+
+.ttd-state p {
+  max-width: 440px;
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.ttd-state-icon-brand {
+  color: var(--brand-600);
+}
+
+.ttd-state-icon-danger {
+  color: var(--danger);
+}
+
+.ttd-state-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .ttd-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .ttd-card {
+    padding: 17px;
+  }
+
+  .ttd-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ttd-workflow-steps {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

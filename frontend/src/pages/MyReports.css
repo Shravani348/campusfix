@@ -1,0 +1,415 @@
+﻿/* Main My Reports page layout. */
+.my-reports-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Page heading. */
+.my-reports-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.my-reports-heading h1 {
+  margin: 7px 0 5px;
+  color: var(--text-primary);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.my-reports-heading p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* Refresh action. */
+.reports-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reports-refresh:hover {
+  background: var(--brand-50);
+}
+
+.reports-refresh:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Visible reports summary. */
+.reports-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: fit-content;
+  min-width: 190px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.reports-summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: var(--brand-50);
+  color: var(--brand-700);
+}
+
+.reports-summary span,
+.reports-summary strong {
+  display: block;
+}
+
+.reports-summary span {
+  margin-bottom: 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.reports-summary strong {
+  color: var(--text-primary);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* Search and filter section. */
+.reports-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px;
+}
+
+.reports-search {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 10px;
+  min-width: 180px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.reports-search:focus-within {
+  border-color: var(--brand-600);
+  box-shadow: 0 0 0 3px var(--brand-50);
+}
+
+.reports-search input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+}
+
+.reports-search input::placeholder {
+  color: #9aa3b2;
+}
+
+.reports-filters select {
+  min-width: 145px;
+  height: 42px;
+  padding: 0 30px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.reports-filters select:focus {
+  outline: 2px solid var(--brand-100);
+  border-color: var(--brand-600);
+}
+
+.clear-filters {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.clear-filters:hover:not(:disabled) {
+  background: var(--brand-50);
+  color: var(--brand-700);
+}
+
+.clear-filters:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* Reports table container. */
+.my-reports-table {
+  overflow: hidden;
+}
+
+.my-reports-table-heading {
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.my-reports-table-heading h2 {
+  margin: 0 0 6px;
+  color: var(--text-primary);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.my-reports-table-heading p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* Responsive table wrapper. */
+.my-reports-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.my-reports-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.my-reports-data-table th {
+  padding: 14px 18px;
+  background: #f9fafc;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+}
+
+.my-reports-data-table td {
+  padding: 16px 18px;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.my-reports-data-table tbody tr:hover {
+  background: #fafbff;
+}
+
+.my-report-title {
+  display: block;
+  max-width: 230px;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.my-reports-data-table td small {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+/* Loading, empty and error states. */
+.my-reports-message,
+.my-reports-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 52px 20px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.my-reports-empty svg {
+  margin-bottom: 12px;
+  color: var(--brand-600);
+}
+
+.my-reports-empty h3 {
+  margin: 0 0 7px;
+  color: var(--text-primary);
+  font-size: 16px;
+}
+
+.my-reports-empty p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.my-reports-empty button,
+.reports-error button {
+  margin-top: 15px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--brand-600);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reports-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  border: 1px solid #f3caca;
+  border-radius: var(--radius-md);
+  background: #fff5f5;
+  color: #b83d3d;
+  font-size: 13px;
+}
+
+.reports-error button {
+  margin: 0 0 0 auto;
+  background: transparent;
+  color: #a52e2e;
+}
+
+/* Tablet layout. */
+@media (max-width: 900px) {
+  .reports-filters {
+    flex-wrap: wrap;
+  }
+
+  .reports-search {
+    flex-basis: 100%;
+  }
+
+  .reports-filters select {
+    flex: 1;
+  }
+}
+
+/* Mobile layout. */
+@media (max-width: 600px) {
+  .my-reports-page {
+    gap: 18px;
+  }
+
+  .my-reports-heading {
+    align-items: flex-start;
+  }
+
+  .my-reports-heading h1 {
+    font-size: 24px;
+  }
+
+  .my-reports-heading p {
+    max-width: 250px;
+    line-height: 1.5;
+  }
+
+  .reports-refresh {
+    padding: 9px;
+    font-size: 0;
+  }
+
+  .reports-refresh svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .reports-summary {
+    width: 100%;
+  }
+
+  .reports-filters {
+    gap: 10px;
+    padding: 13px;
+  }
+
+  .reports-filters select {
+    min-width: 0;
+    width: 100%;
+    flex-basis: 100%;
+  }
+
+  .clear-filters {
+    width: 100%;
+  }
+
+  .my-reports-table-heading {
+    padding: 18px 16px;
+  }
+
+  .my-reports-data-table th,
+  .my-reports-data-table td {
+    padding: 13px 14px;
+  }
+}
+
+/* Keep ticket title buttons consistent with the table design. */
+.my-report-title-button {
+  display: block;
+  max-width: 230px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.2s ease;
+}
+
+/* Highlight ticket titles on hover and keyboard focus. */
+.my-report-title-button:hover,
+.my-report-title-button:focus-visible {
+  color: var(--brand-600);
+}
+
+.my-report-title-button:focus-visible {
+  outline: 2px solid var(--brand-600);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
