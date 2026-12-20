@@ -1,4 +1,4 @@
-﻿require("dotenv").config();
+require("dotenv").config();
 
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
@@ -26,19 +26,24 @@ const createTestUsers = async () => {
     ];
 
     for (const account of accounts) {
+      const existingUser = await User.findOne({ email: account.email })
+        .select("_id")
+        .lean();
+
+      if (existingUser) {
+        console.log(`${account.role} account already exists (skipped): ${account.email}`);
+        continue;
+      }
+
       const passwordHash = await bcrypt.hash(account.password, 12);
 
-      await User.findOneAndUpdate(
-        { email: account.email },
-        {
-          name: account.name,
-          email: account.email,
-          passwordHash,
-          role: account.role,
-          designation: account.designation,
-        },
-        { upsert: true, returnDocument: "after", runValidators: true }
-      );
+      await User.create({
+        name: account.name,
+        email: account.email,
+        passwordHash,
+        role: account.role,
+        designation: account.designation,
+      });
 
       console.log(`${account.role} account ready: ${account.email}`);
     }

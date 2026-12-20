@@ -1,8 +1,25 @@
-﻿
-import { useState } from "react";
-import { AlertCircle, CheckCircle2, FilePlus2, Loader2, Search, Send } from "lucide-react";
+import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowUpRight,
+  CheckCircle2,
+  FilePlus2,
+  Loader2,
+  Search,
+  Send,
+  ThumbsUp,
+} from "lucide-react";
 
 import api from "../services/api";
+import {
+  STATUS_LABELS,
+  formatLabel,
+  getApiErrorMessage,
+  getShortTicketId,
+} from "../utils/ticketFormatters.js";
+import Toast from "../components/technician/Toast.jsx";
 import "./CreateTicket.css";
 
 // Keep category values consistent with the backend Ticket model.
@@ -31,11 +48,100 @@ const initialForm = {
   visibility: "community",
 };
 
-// Display category names in a readable format.
-function formatLabel(value) {
-  return value
-    .replaceAll("_", " ")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+// Format backend similarity (0–1) safely as a percentage.
+function formatSimilarity(similarity) {
+  if (typeof similarity !== "number" || Number.isNaN(similarity)) {
+    return null;
+  }
+  const clamped = Math.min(Math.max(similarity, 0), 1);
+  return `${Math.round(clamped * 100)}% match`;
+}
+
+// Reusable matched-ticket card list for both pre-submit check and 409 conflict.
+// Keep voting inline and simple so VoteButton can be swapped in during Section A.
+function DuplicateMatchesList({
+  matches,
+  votingId,
+  votedIds,
+  onVote,
+}) {
+  return (
+    <div className="duplicate-matches-list">
+      {matches.map((ticket) => {
+        const ticketId = ticket._id;
+        const similarityText = formatSimilarity(ticket.similarity);
+        const statusKey = ticket.status || "open";
+        const isVoting = votingId === ticketId;
+        const hasVoted = Boolean(votedIds[ticketId]);
+        const votesCount = Number(ticket.votesCount) || 0;
+
+        return (
+          <article className="duplicate-ticket" key={ticketId}>
+            <div className="duplicate-ticket-top">
+              <div className="duplicate-ticket-badges">
+                <span className="duplicate-ticket-id">
+                  {getShortTicketId(ticketId)}
+                </span>
+                {similarityText && (
+                  <span className="duplicate-similarity">{similarityText}</span>
+                )}
+              </div>
+
+              <span className={`duplicate-status-badge status-${statusKey}`}>
+                {STATUS_LABELS[statusKey] || formatLabel(statusKey)}
+              </span>
+            </div>
+
+            <strong className="duplicate-ticket-title">
+              {ticket.title || "Similar campus issue"}
+            </strong>
+
+            <span className="duplicate-ticket-location">
+              {ticket.building || "Location unavailable"}
+              {ticket.room ? ` · Room ${ticket.room}` : ""}
+            </span>
+
+            <div className="duplicate-ticket-footer">
+              <span className="duplicate-vote-count">
+                <ThumbsUp size={13} />
+                {votesCount} {votesCount === 1 ? "vote" : "votes"}
+              </span>
+
+              <div className="duplicate-ticket-actions">
+                <Link
+                  to={`/reporter/tickets/${ticketId}`}
+                  className="duplicate-details-link"
+                >
+                  <span>View details</span>
+                  <ArrowUpRight size={14} />
+                </Link>
+
+                <button
+                  type="button"
+                  className={`duplicate-vote-button ${hasVoted ? "voted" : ""}`}
+                  onClick={() => onVote(ticketId)}
+                  disabled={isVoting || Boolean(votingId) || hasVoted}
+                >
+                  {isVoting ? (
+                    <Loader2 size={14} className="loading-icon" />
+                  ) : (
+                    <ThumbsUp size={14} />
+                  )}
+                  <span>
+                    {hasVoted
+                      ? "Voted"
+                      : isVoting
+                        ? "Voting..."
+                        : "Vote instead"}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
 }
 
 // Create and submit a new campus issue.
@@ -43,10 +149,17 @@ function CreateTicket() {
   const [form, setForm] = useState(initialForm);
   const [suggestions, setSuggestions] = useState([]);
   const [checkedDuplicates, setCheckedDuplicates] = useState(false);
+  const [duplicateConflict, setDuplicateConflict] = useState(null);
   const [checking, setChecking] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [toast, setToast] = useState(null);
+
+  // Simple local vote state and in-flight guard against double-clicks.
+  const [votingId, setVotingId] = useState("");
+  const [votedIds, setVotedIds] = useState({});
+  const inFlightVoteRef = useRef(false);
 
   // Update the form whenever a field changes.
   function handleChange(event) {
@@ -60,8 +173,74 @@ function CreateTicket() {
     // Require a fresh duplicate check after editing the issue.
     setCheckedDuplicates(false);
     setSuggestions([]);
+    setDuplicateConflict(null);
     setError("");
     setSuccess("");
+  }
+
+  // Update displayed vote count in whichever duplicate list contains the ticket.
+  function updateMatchVoteCount(ticketId, nextCount) {
+    const applyUpdate = (list) =>
+      list.map((item) =>
+        item._id === ticketId ? { ...item, votesCount: nextCount } : item
+      );
+
+    setSuggestions((previous) => applyUpdate(previous));
+    setDuplicateConflict((previous) =>
+      previous
+        ? { ...previous, matches: applyUpdate(previous.matches) }
+        : previous
+    );
+  }
+
+  // Vote on a matched existing complaint instead of creating a duplicate.
+  async function handleVoteInstead(ticketId) {
+    if (!ticketId || inFlightVoteRef.current || votedIds[ticketId]) return;
+
+    inFlightVoteRef.current = true;
+    setVotingId(ticketId);
+
+    try {
+      const response = await api.post(`/votes/${ticketId}/vote`);
+      const nextCount = response.data?.votesCount;
+
+      if (typeof nextCount === "number") {
+        updateMatchVoteCount(ticketId, nextCount);
+      }
+
+      setVotedIds((previous) => ({ ...previous, [ticketId]: true }));
+      setToast({
+        type: "success",
+        message: response.data?.message || "Vote recorded successfully.",
+      });
+    } catch (requestError) {
+      const status = requestError.response?.status;
+      const backendMessage = requestError.response?.data?.message;
+
+      if (status === 409) {
+        setVotedIds((previous) => ({ ...previous, [ticketId]: true }));
+        setToast({
+          type: "error",
+          message: "You have already voted",
+        });
+      } else if (status === 403) {
+        setToast({
+          type: "error",
+          message: backendMessage || "You cannot vote for this complaint.",
+        });
+      } else {
+        setToast({
+          type: "error",
+          message: getApiErrorMessage(
+            requestError,
+            "Unable to record your vote. Please try again."
+          ),
+        });
+      }
+    } finally {
+      inFlightVoteRef.current = false;
+      setVotingId("");
+    }
   }
 
   // Check whether similar complaints already exist.
@@ -70,6 +249,7 @@ function CreateTicket() {
 
     setError("");
     setSuccess("");
+    setDuplicateConflict(null);
     setChecking(true);
 
     try {
@@ -84,15 +264,14 @@ function CreateTicket() {
         { timeout: 8000 }
       );
 
-      // Read suggestions returned by the backend.
-      const result = response.data;
-      const duplicateList = Array.isArray(result)
-        ? result
-        : result.suggestions || result.tickets || [];
+      // Read matched tickets returned by POST /api/tickets/suggest.
+      const duplicateList = Array.isArray(response.data?.matches)
+        ? response.data.matches
+        : [];
 
       setSuggestions(duplicateList);
       setCheckedDuplicates(true);
-    } catch (requestError) {
+    } catch {
       // Allow submission when the optional duplicate check fails.
       setCheckedDuplicates(true);
       setSuggestions([]);
@@ -111,8 +290,7 @@ function CreateTicket() {
 
     setError("");
     setSuccess("");
-
-
+    setDuplicateConflict(null);
     setSubmitting(true);
 
     try {
@@ -136,10 +314,30 @@ function CreateTicket() {
       setForm(initialForm);
       setSuggestions([]);
       setCheckedDuplicates(false);
+      setDuplicateConflict(null);
     } catch (requestError) {
+      const status = requestError.response?.status;
+      const data = requestError.response?.data;
+
+      // Show a dedicated duplicate panel on 409 while keeping all form inputs intact.
+      if (status === 409 && data?.duplicateDetected) {
+        const matches = Array.isArray(data.matches) ? data.matches : [];
+        setDuplicateConflict({
+          message:
+            data.message ||
+            "Similar complaints already exist. Consider supporting an existing ticket.",
+          matches,
+        });
+        setSuggestions([]);
+        setCheckedDuplicates(false);
+        return;
+      }
+
       setError(
-        requestError.response?.data?.message ||
+        getApiErrorMessage(
+          requestError,
           "Unable to submit your complaint. Please try again."
+        )
       );
     } finally {
       setSubmitting(false);
@@ -315,6 +513,39 @@ function CreateTicket() {
           </div>
         )}
 
+        {/* Prominent 409 duplicate-conflict panel. */}
+        {duplicateConflict && (
+          <section
+            className="duplicate-conflict-panel"
+            role="alert"
+            aria-labelledby="duplicate-conflict-title"
+          >
+            <div className="duplicate-conflict-header">
+              <div className="duplicate-conflict-icon">
+                <AlertTriangle size={20} />
+              </div>
+              <div>
+                <h3 id="duplicate-conflict-title">
+                  This issue is already reported
+                </h3>
+                <p>
+                  {duplicateConflict.message} Your form details have been kept
+                  so you can edit and resubmit if this is a different issue.
+                </p>
+              </div>
+            </div>
+
+            {duplicateConflict.matches.length > 0 && (
+              <DuplicateMatchesList
+                matches={duplicateConflict.matches}
+                votingId={votingId}
+                votedIds={votedIds}
+                onVote={handleVoteInstead}
+              />
+            )}
+          </section>
+        )}
+
         {/* Duplicate detection section. */}
         <div className="duplicate-check-section">
           <div>
@@ -352,24 +583,16 @@ function CreateTicket() {
               <>
                 <h3>Similar Reports Found</h3>
                 <p>
-                  Review these existing reports before submitting your issue.
+                  Review these existing reports or vote on one instead of
+                  submitting a duplicate.
                 </p>
 
-                {suggestions.map((ticket, index) => (
-                  <div
-                    className="duplicate-ticket"
-                    key={ticket._id || index}
-                  >
-                    <strong>{ticket.title || "Similar campus issue"}</strong>
-                    <span>
-                      {ticket.building || "Location unavailable"}
-                      {ticket.room ? ` Â· Room ${ticket.room}` : ""}
-                    </span>
-                    <span>
-                      Status: {formatLabel(ticket.status || "open")}
-                    </span>
-                  </div>
-                ))}
+                <DuplicateMatchesList
+                  matches={suggestions}
+                  votingId={votingId}
+                  votedIds={votedIds}
+                  onVote={handleVoteInstead}
+                />
               </>
             ) : (
               <div className="no-duplicates">
@@ -396,10 +619,10 @@ function CreateTicket() {
           </button>
         </div>
       </form>
+
+      <Toast toast={toast} onClose={() => setToast(null)} />
     </div>
   );
 }
 
 export default CreateTicket;
-
-

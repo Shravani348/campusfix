@@ -22,3 +22,8 @@ Thumbs.db
 
 # Salesforce
 .sf/
+
+# Temporary developer scripts
+backend/check-users.js
+backend/reset-password.js
+backend/diagnose-login.js

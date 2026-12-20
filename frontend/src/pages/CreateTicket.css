@@ -207,7 +207,47 @@
   line-height: 1.6;
 }
 
-/* Duplicate search results. */
+/* Duplicate search results & 409 conflict panel. */
+.duplicate-conflict-panel {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid #f5dca5;
+  border-left: 4px solid var(--warning);
+  border-radius: var(--radius-md);
+  background: var(--warning-bg);
+}
+
+.duplicate-conflict-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.duplicate-conflict-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #fdecc8;
+  color: var(--warning);
+}
+
+.duplicate-conflict-header h3 {
+  margin: 0 0 4px;
+  color: #7c4a03;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.duplicate-conflict-header p {
+  margin: 0;
+  color: #8a5608;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .duplicate-results {
   margin-top: 16px;
   padding: 18px;
@@ -216,25 +256,191 @@
   background: var(--surface);
 }
 
+.duplicate-matches-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+
 .duplicate-ticket {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  margin-top: 12px;
-  padding: 14px;
+  gap: 8px;
+  padding: 15px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--background, #f8fafc);
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
 
-.duplicate-ticket strong {
+.duplicate-ticket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.duplicate-ticket-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.duplicate-ticket-id {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.duplicate-similarity {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--brand-50);
+  color: var(--brand-700);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Reuse CampusFix status badge palette locally so direct loads render accurately. */
+.duplicate-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.duplicate-status-badge.status-open {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.duplicate-status-badge.status-assigned {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.duplicate-status-badge.status-in_progress {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.duplicate-status-badge.status-resolved {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.duplicate-status-badge.status-closed {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.duplicate-ticket-title {
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
-.duplicate-ticket span {
+.duplicate-ticket-location {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+.duplicate-ticket-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  margin-top: 2px;
+  border-top: 1px dashed var(--border);
+  flex-wrap: wrap;
+}
+
+.duplicate-vote-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--text-secondary);
   font-size: 12px;
+  font-weight: 600;
+}
+
+.duplicate-ticket-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.duplicate-details-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.duplicate-details-link:hover {
+  background: var(--surface-secondary);
+  border-color: var(--brand-600);
+  color: var(--brand-700);
+}
+
+.duplicate-vote-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--brand-600);
+  border-radius: 8px;
+  background: var(--brand-600);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.duplicate-vote-button:hover:not(:disabled) {
+  background: var(--brand-700);
+  border-color: var(--brand-700);
+}
+
+.duplicate-vote-button.voted {
+  border-color: #bbf7d0;
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.duplicate-vote-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
 }
 
 /* Empty duplicate result state. */
@@ -313,6 +519,20 @@
 
   .duplicate-check-section button {
     width: 100%;
+  }
+
+  .duplicate-conflict-panel {
+    padding: 16px;
+  }
+
+  .duplicate-ticket-actions {
+    width: 100%;
+  }
+
+  .duplicate-details-link,
+  .duplicate-vote-button {
+    flex: 1;
+    justify-content: center;
   }
 }
 
