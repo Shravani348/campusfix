@@ -260,6 +260,8 @@ function CreateTicket() {
           description: form.description.trim(),
           building: form.building.trim(),
           room: form.room.trim(),
+          assetType: form.assetType.trim(),
+          issueType: form.issueType.trim(),
         },
         { timeout: 8000 }
       );

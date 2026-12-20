@@ -1,4 +1,4 @@
-﻿const express = require("express");
+const express = require("express");
 const { body } = require("express-validator");
 
 const {
@@ -33,6 +33,8 @@ router.post(
     body("description").trim().notEmpty().withMessage("Description is required"),
     body("building").trim().notEmpty().withMessage("Building is required"),
     body("room").optional().trim().isLength({ max: 50 }),
+    body("assetType").optional().trim().isLength({ max: 100 }),
+    body("issueType").optional().trim().isLength({ max: 100 }),
   ],
   validateRequest,
   async (req, res) => {

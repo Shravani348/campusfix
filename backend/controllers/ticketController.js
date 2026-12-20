@@ -25,7 +25,14 @@ const createTicket = async (req, res) => {
 
     const duplicates = visibility === "restricted"
       ? []
-      : await findSimilarTickets({ title, description, building, room });
+      : await findSimilarTickets({
+          title,
+          description,
+          building,
+          room,
+          assetType,
+          issueType,
+        });
 
     if (duplicates.length > 0) {
       return res.status(409).json({

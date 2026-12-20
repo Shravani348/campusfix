@@ -1,9 +1,23 @@
-﻿const Ticket = require("../models/Ticket");
+const Ticket = require("../models/Ticket");
+
+// Minimum Jaccard similarity required to treat two complaints as likely duplicates.
+const SIMILARITY_THRESHOLD = 0.25;
+
+// Escape user input before building MongoDB regex filters.
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Trim and collapse repeated whitespace for consistent location matching.
+const normalizeLocation = (value = "") =>
+  String(value).trim().replace(/\s+/g, " ");
+
+// Strip an optional leading "Room " prefix so "Room 204" matches "204".
+const normalizeRoom = (value = "") =>
+  normalizeLocation(value).replace(/^room\s+/i, "");
 
 // Convert text into a set of meaningful words.
 const tokenize = (text) => {
   return new Set(
-    text
+    String(text || "")
       .toLowerCase()
       .replace(/[^a-z0-9\s]/g, " ")
       .split(/\s+/)
@@ -35,17 +49,28 @@ const findSimilarTickets = async ({
   description,
   building,
   room,
+  assetType = "",
+  issueType = "",
   excludeId,
 }) => {
+  const normalizedBuilding = normalizeLocation(building);
+  const normalizedRoom = normalizeRoom(room);
+
   const filter = {
-    building: { $regex: `^${building}$`, $options: "i" },
+    building: {
+      $regex: `^\\s*${escapeRegex(normalizedBuilding)}\\s*$`,
+      $options: "i",
+    },
     visibility: "community",
     status: { $in: ["open", "assigned", "in_progress"] },
   };
 
   // If a room is provided, compare tickets from that room.
-  if (room) {
-    filter.room = { $regex: `^${room}$`, $options: "i" };
+  if (normalizedRoom) {
+    filter.room = {
+      $regex: `^\\s*(?:room\\s+)?${escapeRegex(normalizedRoom)}\\s*$`,
+      $options: "i",
+    };
   }
 
   if (excludeId) {
@@ -53,15 +78,15 @@ const findSimilarTickets = async ({
   }
 
   const existingTickets = await Ticket.find(filter)
-    .select("title description category building room status votesCount")
+    .select("title description assetType issueType category building room status votesCount")
     .limit(100)
     .lean();
 
-  const newText = `${title} ${description}`;
+  const newText = `${title} ${description} ${assetType} ${issueType}`;
 
   const matches = existingTickets
     .map((ticket) => {
-      const existingText = `${ticket.title} ${ticket.description}`;
+      const existingText = `${ticket.title} ${ticket.description} ${ticket.assetType || ""} ${ticket.issueType || ""}`;
 
       const similarity = calculateSimilarity(
         newText,
@@ -73,7 +98,7 @@ const findSimilarTickets = async ({
         similarity: Number(similarity.toFixed(2)),
       };
     })
-    .filter((ticket) => ticket.similarity >= 0.35)
+    .filter((ticket) => ticket.similarity >= SIMILARITY_THRESHOLD)
     .sort((a, b) => b.similarity - a.similarity)
     .slice(0, 5);
 
@@ -81,6 +106,7 @@ const findSimilarTickets = async ({
 };
 
 module.exports = {
+  SIMILARITY_THRESHOLD,
   calculateSimilarity,
   findSimilarTickets,
 };
