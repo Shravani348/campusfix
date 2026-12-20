@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Search,
   Tag,
+  ThumbsUp,
   UserCheck,
   UserPlus,
   UserRound,
@@ -31,6 +32,15 @@ import AssignTechnicianModal from "../components/admin/AssignTechnicianModal.jsx
 import Toast from "../components/technician/Toast.jsx";
 import "./AdminShared.css";
 import "./AdminComplaints.css";
+
+// Match backend riskScoring.js thresholds (max score 75).
+const getRiskTier = (score = 0) => {
+  const numeric = Number(score) || 0;
+  if (numeric >= 75) return "critical";
+  if (numeric >= 50) return "high";
+  if (numeric >= 25) return "medium";
+  return "low";
+};
 
 function AdminComplaints({ view = "all" }) {
   const navigate = useNavigate();
@@ -59,6 +69,7 @@ function AdminComplaints({ view = "all" }) {
   const [assignmentFilter, setAssignmentFilter] = useState(
     isUnassignedView ? "unassigned" : "all"
   );
+  const [sortBy, setSortBy] = useState("risk_desc");
 
   // Effective assignment/status filters respecting the active sidebar view.
   const activeAssignmentFilter = isUnassignedView ? "unassigned" : assignmentFilter;
@@ -131,11 +142,11 @@ function AdminComplaints({ view = "all" }) {
     return tickets;
   }, [tickets, isUnassignedView]);
 
-  // Apply search and dropdown filters.
+  // Apply search, dropdown filters, and sorting (defaulting to Highest Risk).
   const filteredTickets = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    return baseTickets.filter((ticket) => {
+    const matched = baseTickets.filter((ticket) => {
       const fullId = String(ticket._id || "").toLowerCase();
       const shortId = getShortTicketId(ticket._id).toLowerCase();
       const locationText = `${ticket.building || ""} ${ticket.room || ""}`.toLowerCase();
@@ -171,6 +182,26 @@ function AdminComplaints({ view = "all" }) {
         matchesAssignment
       );
     });
+
+    return [...matched].sort((a, b) => {
+      if (sortBy === "newest") {
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      }
+      if (sortBy === "oldest") {
+        return new Date(a.createdAt) - new Date(b.createdAt);
+      }
+      if (sortBy === "votes_desc") {
+        return (
+          (Number(b.votesCount) || 0) - (Number(a.votesCount) || 0) ||
+          (Number(b.riskScore) || 0) - (Number(a.riskScore) || 0)
+        );
+      }
+      // Default: Highest Risk first, breaking ties by newest.
+      return (
+        (Number(b.riskScore) || 0) - (Number(a.riskScore) || 0) ||
+        new Date(b.createdAt) - new Date(a.createdAt)
+      );
+    });
   }, [
     baseTickets,
     search,
@@ -178,6 +209,7 @@ function AdminComplaints({ view = "all" }) {
     priorityFilter,
     categoryFilter,
     activeAssignmentFilter,
+    sortBy,
   ]);
 
   const hasActiveFilters =
@@ -330,6 +362,17 @@ function AdminComplaints({ view = "all" }) {
               </select>
             )}
 
+            <select
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value)}
+              aria-label="Sort complaints"
+            >
+              <option value="risk_desc">Sort: Highest Risk</option>
+              <option value="votes_desc">Sort: Most Voted</option>
+              <option value="newest">Sort: Newest First</option>
+              <option value="oldest">Sort: Oldest First</option>
+            </select>
+
             <button
               type="button"
               className="admin-btn-secondary"
@@ -386,6 +429,13 @@ function AdminComplaints({ view = "all" }) {
                 const location = [ticket.building, ticket.room]
                   .filter(Boolean)
                   .join(", ");
+                const riskScore = Number(ticket.riskScore) || 0;
+                const riskTier = getRiskTier(riskScore);
+                const breakdown = ticket.scoreBreakdown || {};
+                const safetyScore = Math.max(0, Number(breakdown.safety) || 0);
+                const votesScore = Math.max(0, Number(breakdown.votes) || 0);
+                const ageScore = Math.max(0, Number(breakdown.age) || 0);
+                const votesCount = Number(ticket.votesCount) || 0;
 
                 return (
                   <article className="admin-ticket-card" key={ticket._id}>
@@ -398,12 +448,10 @@ function AdminComplaints({ view = "all" }) {
                           {PRIORITY_LABELS[ticket.priority] || formatLabel(ticket.priority)}
                         </span>
                         <span
-                          className={`admin-risk-pill ${
-                            (ticket.riskScore ?? 0) >= 60 ? "high" : ""
-                          }`}
-                          title="Risk score"
+                          className={`admin-risk-pill ${riskTier}`}
+                          title="Risk score (max 75)"
                         >
-                          Risk {ticket.riskScore ?? 0}
+                          Risk {riskScore}/75
                         </span>
                       </div>
 
@@ -414,6 +462,18 @@ function AdminComplaints({ view = "all" }) {
 
                     <h3 className="admin-card-title">{ticket.title}</h3>
                     <p className="admin-card-description">{ticket.description}</p>
+
+                    <div className="admin-risk-breakdown-summary">
+                      <span>Safety {safetyScore}/40</span>
+                      <span>·</span>
+                      <span>Votes {votesScore}/25</span>
+                      <span>·</span>
+                      <span>Age {ageScore}/10</span>
+                      <span className="admin-votes-chip">
+                        <ThumbsUp size={12} />
+                        {votesCount}
+                      </span>
+                    </div>
 
                     <div className="admin-card-meta">
                       <div className="admin-meta-item">

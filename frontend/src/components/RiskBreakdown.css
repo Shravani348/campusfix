@@ -1,0 +1,163 @@
+/* Reusable CampusFix RiskBreakdown component (max score 75) */
+.cf-risk-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cf-risk-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.cf-risk-total {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.cf-risk-total strong {
+  font-size: 38px;
+  font-weight: 750;
+  line-height: 1;
+  color: var(--brand-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.cf-risk-total span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.cf-risk-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cf-risk-priority-badge,
+.cf-safety-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Priority badges — consistent with CampusFix palette */
+.cf-risk-priority-badge.priority-low {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.cf-risk-priority-badge.priority-medium {
+  background: #fef9c3;
+  color: #a16207;
+}
+
+.cf-risk-priority-badge.priority-high {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.cf-risk-priority-badge.priority-critical {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Safety level badges derived from scoreBreakdown.safety */
+.cf-safety-badge.safety-none {
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.cf-safety-badge.safety-low {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.cf-safety-badge.safety-medium {
+  background: #fef9c3;
+  color: #a16207;
+}
+
+.cf-safety-badge.safety-high {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.cf-safety-badge.safety-critical {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.cf-risk-factors {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.cf-risk-factor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+
+.cf-risk-factor-label {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.cf-risk-factor-value {
+  color: var(--text-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cf-risk-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eef2f6;
+}
+
+.cf-risk-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand-600);
+  transition: width 0.25s ease;
+}
+
+.cf-risk-fill.tone-brand {
+  background: var(--brand-600);
+}
+
+.cf-risk-fill.tone-neutral {
+  background: #64748b;
+}
+
+.cf-risk-fill.tone-low {
+  background: #64748b;
+}
+
+.cf-risk-fill.tone-medium {
+  background: #ca8a04;
+}
+
+.cf-risk-fill.tone-high {
+  background: #ea580c;
+}
+
+.cf-risk-fill.tone-critical {
+  background: #dc2626;
+}

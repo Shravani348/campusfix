@@ -21,6 +21,7 @@ import {
 import ConfirmDialog from "../components/technician/ConfirmDialog.jsx";
 import Toast from "../components/technician/Toast.jsx";
 import VoteButton from "../components/VoteButton.jsx";
+import RiskBreakdown from "../components/RiskBreakdown.jsx";
 import "./TicketDetails.css";
 
 // Convert database values into readable labels safely.
@@ -50,29 +51,6 @@ function DetailItem({ label, value }) {
     <div className="ticket-detail-item">
       <span className="ticket-detail-label">{label}</span>
       <span className="ticket-detail-value">{value || "Not provided"}</span>
-    </div>
-  );
-}
-
-// Display an individual risk factor.
-function RiskFactor({ label, value }) {
-  const score = Number(value) || 0;
-
-  return (
-    <div className="risk-factor">
-      <div className="risk-factor-heading">
-        <span>{label}</span>
-        <strong>{score}</strong>
-      </div>
-
-      <div className="risk-factor-track">
-        <div
-          className="risk-factor-fill"
-          style={{
-            width: `${Math.min(Math.max(score, 0), 100)}%`,
-          }}
-        />
-      </div>
     </div>
   );
 }
@@ -302,7 +280,6 @@ function TicketDetails() {
     );
   }
 
-  const riskFactors = ticket.scoreBreakdown || {};
   const reporterId = ticket.reportedBy?._id || ticket.reportedBy;
   const isOriginalReporter =
     Boolean(user?.id) &&
@@ -421,18 +398,11 @@ function TicketDetails() {
               <AlertTriangle size={20} />
             </div>
 
-            <div className="ticket-risk-score">
-              <strong>{ticket.riskScore ?? 0}</strong>
-              <span>/ 100 Risk Score</span>
-            </div>
-
-            <div className="ticket-risk-factors">
-              <RiskFactor label="Safety" value={riskFactors.safety} />
-              <RiskFactor label="Votes" value={riskFactors.votes} />
-              <RiskFactor label="Age" value={riskFactors.age} />
-              <RiskFactor label="Location" value={riskFactors.location} />
-              <RiskFactor label="Recurrence" value={riskFactors.recurrence} />
-            </div>
+            <RiskBreakdown
+              riskScore={ticket.riskScore}
+              priority={ticket.priority}
+              scoreBreakdown={ticket.scoreBreakdown}
+            />
           </section>
         </div>
 

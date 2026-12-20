@@ -25,6 +25,7 @@ import {
 } from "../utils/ticketFormatters.js";
 import AssignTechnicianModal from "../components/admin/AssignTechnicianModal.jsx";
 import Toast from "../components/technician/Toast.jsx";
+import RiskBreakdown from "../components/RiskBreakdown.jsx";
 import "./AdminShared.css";
 import "./AdminTicketDetails.css";
 
@@ -33,24 +34,6 @@ function DetailItem({ label, value }) {
     <div className="atd-detail-item">
       <span className="atd-detail-label">{label}</span>
       <span className="atd-detail-value">{value || "Not provided"}</span>
-    </div>
-  );
-}
-
-function RiskBar({ label, value }) {
-  const score = Number(value) || 0;
-  return (
-    <div className="atd-risk-row">
-      <div className="atd-risk-row-head">
-        <span>{label}</span>
-        <strong>{score}</strong>
-      </div>
-      <div className="atd-risk-track">
-        <div
-          className="atd-risk-fill"
-          style={{ width: `${Math.min(Math.max(score, 0), 100)}%` }}
-        />
-      </div>
     </div>
   );
 }
@@ -191,7 +174,6 @@ function AdminTicketDetails() {
   }
 
   const isLocked = ["resolved", "closed"].includes(ticket.status);
-  const riskFactors = ticket.scoreBreakdown || {};
 
   return (
     <div className="admin-page">
@@ -279,18 +261,11 @@ function AdminTicketDetails() {
               <AlertTriangle size={20} />
             </div>
 
-            <div className="atd-risk-score">
-              <strong>{ticket.riskScore ?? 0}</strong>
-              <span>/ 100 Risk Score</span>
-            </div>
-
-            <div className="atd-risk-bars">
-              <RiskBar label="Safety" value={riskFactors.safety} />
-              <RiskBar label="Votes" value={riskFactors.votes} />
-              <RiskBar label="Age" value={riskFactors.age} />
-              <RiskBar label="Location" value={riskFactors.location} />
-              <RiskBar label="Recurrence" value={riskFactors.recurrence} />
-            </div>
+            <RiskBreakdown
+              riskScore={ticket.riskScore}
+              priority={ticket.priority}
+              scoreBreakdown={ticket.scoreBreakdown}
+            />
           </section>
         </div>
 

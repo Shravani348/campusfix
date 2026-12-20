@@ -10,6 +10,7 @@ import {
   ClipboardList,
   Inbox,
   RefreshCw,
+  ThumbsUp,
   UserCheck,
   UserPlus,
   Wrench,
@@ -29,6 +30,15 @@ import AssignTechnicianModal from "../components/admin/AssignTechnicianModal.jsx
 import Toast from "../components/technician/Toast.jsx";
 import "./AdminShared.css";
 import "./AdminDashboard.css";
+
+// Match backend riskScoring.js thresholds (critical 75+, high 50+, medium 25+).
+const getRiskTier = (score = 0) => {
+  const numeric = Number(score) || 0;
+  if (numeric >= 75) return "critical";
+  if (numeric >= 50) return "high";
+  if (numeric >= 25) return "medium";
+  return "low";
+};
 
 function AdminDashboard() {
   const { user } = useAuth();
@@ -351,6 +361,8 @@ function AdminDashboard() {
                   <tr>
                     <th>Complaint</th>
                     <th>Priority</th>
+                    <th>Risk</th>
+                    <th>Votes</th>
                     <th>Status</th>
                     <th>Assigned To</th>
                     <th>Reported</th>
@@ -360,6 +372,9 @@ function AdminDashboard() {
                 <tbody>
                   {recentComplaints.map((ticket) => {
                     const isLocked = ["resolved", "closed"].includes(ticket.status);
+                    const riskScore = Number(ticket.riskScore) || 0;
+                    const riskTier = getRiskTier(riskScore);
+                    const votesCount = Number(ticket.votesCount) || 0;
 
                     return (
                       <tr key={ticket._id}>
@@ -384,6 +399,17 @@ function AdminDashboard() {
                           <span className={`admin-priority-badge ${ticket.priority || "low"}`}>
                             {PRIORITY_LABELS[ticket.priority] || formatLabel(ticket.priority)}
                           </span>
+                        </td>
+
+                        <td>
+                          <span className={`admin-risk-pill ${riskTier}`}>
+                            {riskScore}/75
+                          </span>
+                        </td>
+
+                        <td className="admin-votes-cell">
+                          <ThumbsUp size={13} />
+                          <span>{votesCount}</span>
                         </td>
 
                         <td>
@@ -458,35 +484,46 @@ function AdminDashboard() {
             </div>
           ) : (
             <ul className="admin-risk-list">
-              {highRiskTickets.map((item) => (
-                <li key={item._id}>
-                  <button
-                    type="button"
-                    className="admin-risk-item"
-                    onClick={() => navigate(`/admin/tickets/${item._id}`)}
-                  >
-                    <div className="admin-risk-item-top">
-                      <strong>{item.title}</strong>
-                      <span
-                        className={`admin-risk-pill ${
-                          (item.riskScore ?? 0) >= 60 ? "high" : ""
-                        }`}
-                      >
-                        {item.riskScore ?? 0}
-                      </span>
-                    </div>
-                    <div className="admin-risk-item-meta">
-                      <span>
-                        {item.building}
-                        {item.room ? `, ${item.room}` : ""}
-                      </span>
-                      <span className={`admin-status-badge ${item.status}`}>
-                        {STATUS_LABELS[item.status] || formatLabel(item.status)}
-                      </span>
-                    </div>
-                  </button>
-                </li>
-              ))}
+              {highRiskTickets.map((item) => {
+                const riskScore = Number(item.riskScore) || 0;
+                const riskTier = getRiskTier(riskScore);
+                const votesCount = Number(item.votesCount) || 0;
+
+                return (
+                  <li key={item._id}>
+                    <button
+                      type="button"
+                      className="admin-risk-item"
+                      onClick={() => navigate(`/admin/tickets/${item._id}`)}
+                    >
+                      <div className="admin-risk-item-top">
+                        <strong>{item.title}</strong>
+                        <span className={`admin-risk-pill ${riskTier}`}>
+                          {riskScore}/75
+                        </span>
+                      </div>
+                      <div className="admin-risk-item-meta">
+                        <span>
+                          {item.building}
+                          {item.room ? `, ${item.room}` : ""}
+                        </span>
+                        <span className="admin-risk-votes">
+                          <ThumbsUp size={12} />
+                          {votesCount}
+                        </span>
+                      </div>
+                      <div className="admin-risk-item-meta">
+                        <span className={`admin-priority-badge ${item.priority || "low"}`}>
+                          {PRIORITY_LABELS[item.priority] || formatLabel(item.priority)}
+                        </span>
+                        <span className={`admin-status-badge ${item.status}`}>
+                          {STATUS_LABELS[item.status] || formatLabel(item.status)}
+                        </span>
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>

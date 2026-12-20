@@ -34,7 +34,7 @@ const getAnalytics = async (req, res) => {
       ]),
 
       Ticket.find()
-        .select("title category building room status riskScore priority")
+        .select("title category building room status riskScore priority votesCount scoreBreakdown")
         .sort({ riskScore: -1, createdAt: -1 })
         .limit(5)
         .lean(),

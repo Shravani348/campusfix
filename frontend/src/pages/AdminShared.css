@@ -206,10 +206,29 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.admin-risk-pill.low {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #475569;
+}
+
+.admin-risk-pill.medium {
+  background: #fef9c3;
+  border-color: #fde68a;
+  color: #a16207;
 }
 
 .admin-risk-pill.high {
-  background: #fef2f2;
+  background: #ffedd5;
+  border-color: #fed7aa;
+  color: #c2410c;
+}
+
+.admin-risk-pill.critical {
+  background: #fee2e2;
   border-color: #fecaca;
   color: #b91c1c;
 }

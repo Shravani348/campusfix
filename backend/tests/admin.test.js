@@ -58,6 +58,8 @@ describe("CampusFix Admin Analytics API", () => {
     expect(response.body.analytics.statusDistribution).toBeDefined();
     expect(response.body.analytics.categoryDistribution).toBeDefined();
     expect(response.body.analytics.highRiskTickets).toBeDefined();
+    expect(response.body.analytics.highRiskTickets[0].votesCount).toBe(0);
+    expect(response.body.analytics.highRiskTickets[0].scoreBreakdown).toBeDefined();
   });
 
   test("Reporter should not access admin analytics", async () => {
