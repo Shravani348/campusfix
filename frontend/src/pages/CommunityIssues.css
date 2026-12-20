@@ -244,20 +244,32 @@
   text-transform: capitalize;
 }
 
-.priority-high,
-.priority-critical {
-  background: #fef2f2;
-  color: #b91c1c;
+.priority-low {
+  background: #f1f5f9;
+  color: #475569;
 }
 
 .priority-medium {
-  background: #fff7ed;
+  background: #fef9c3;
+  color: #a16207;
+}
+
+.priority-high {
+  background: #ffedd5;
   color: #c2410c;
 }
 
-.priority-low {
-  background: #f0fdf4;
-  color: #15803d;
+.priority-critical {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.community-footer-info,
+.community-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .community-ticket-id {

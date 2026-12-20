@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertCircle,
@@ -19,6 +19,7 @@ import {
   getApiErrorMessage,
   getShortTicketId,
 } from "../utils/ticketFormatters.js";
+import VoteButton from "../components/VoteButton.jsx";
 import Toast from "../components/technician/Toast.jsx";
 import "./CreateTicket.css";
 
@@ -58,21 +59,14 @@ function formatSimilarity(similarity) {
 }
 
 // Reusable matched-ticket card list for both pre-submit check and 409 conflict.
-// Keep voting inline and simple so VoteButton can be swapped in during Section A.
-function DuplicateMatchesList({
-  matches,
-  votingId,
-  votedIds,
-  onVote,
-}) {
+function DuplicateMatchesList({ matches, votedIds, onVoted, onNotify }) {
   return (
     <div className="duplicate-matches-list">
       {matches.map((ticket) => {
         const ticketId = ticket._id;
         const similarityText = formatSimilarity(ticket.similarity);
         const statusKey = ticket.status || "open";
-        const isVoting = votingId === ticketId;
-        const hasVoted = Boolean(votedIds[ticketId]);
+        const hasVoted = Boolean(ticket.hasVoted || votedIds[ticketId]);
         const votesCount = Number(ticket.votesCount) || 0;
 
         return (
@@ -116,25 +110,15 @@ function DuplicateMatchesList({
                   <ArrowUpRight size={14} />
                 </Link>
 
-                <button
-                  type="button"
-                  className={`duplicate-vote-button ${hasVoted ? "voted" : ""}`}
-                  onClick={() => onVote(ticketId)}
-                  disabled={isVoting || Boolean(votingId) || hasVoted}
-                >
-                  {isVoting ? (
-                    <Loader2 size={14} className="loading-icon" />
-                  ) : (
-                    <ThumbsUp size={14} />
-                  )}
-                  <span>
-                    {hasVoted
-                      ? "Voted"
-                      : isVoting
-                        ? "Voting..."
-                        : "Vote instead"}
-                  </span>
-                </button>
+                <VoteButton
+                  ticketId={ticketId}
+                  votesCount={votesCount}
+                  hasVoted={hasVoted}
+                  label="Vote instead"
+                  showCount={false}
+                  onVoted={onVoted}
+                  onNotify={onNotify}
+                />
               </div>
             </div>
           </article>
@@ -156,10 +140,8 @@ function CreateTicket() {
   const [success, setSuccess] = useState("");
   const [toast, setToast] = useState(null);
 
-  // Simple local vote state and in-flight guard against double-clicks.
-  const [votingId, setVotingId] = useState("");
+  // Track voted match IDs so both pre-submit and 409 lists stay in sync.
   const [votedIds, setVotedIds] = useState({});
-  const inFlightVoteRef = useRef(false);
 
   // Update the form whenever a field changes.
   function handleChange(event) {
@@ -178,68 +160,26 @@ function CreateTicket() {
     setSuccess("");
   }
 
-  // Update displayed vote count in whichever duplicate list contains the ticket.
-  function updateMatchVoteCount(ticketId, nextCount) {
-    const applyUpdate = (list) =>
-      list.map((item) =>
-        item._id === ticketId ? { ...item, votesCount: nextCount } : item
-      );
-
-    setSuggestions((previous) => applyUpdate(previous));
-    setDuplicateConflict((previous) =>
-      previous
-        ? { ...previous, matches: applyUpdate(previous.matches) }
-        : previous
-    );
-  }
-
-  // Vote on a matched existing complaint instead of creating a duplicate.
-  async function handleVoteInstead(ticketId) {
-    if (!ticketId || inFlightVoteRef.current || votedIds[ticketId]) return;
-
-    inFlightVoteRef.current = true;
-    setVotingId(ticketId);
-
-    try {
-      const response = await api.post(`/votes/${ticketId}/vote`);
-      const nextCount = response.data?.votesCount;
-
-      if (typeof nextCount === "number") {
-        updateMatchVoteCount(ticketId, nextCount);
-      }
-
+  // Sync updated vote count and voted state returned by VoteButton.
+  function handleMatchVoted({ ticketId, votesCount, hasVoted }) {
+    if (hasVoted) {
       setVotedIds((previous) => ({ ...previous, [ticketId]: true }));
-      setToast({
-        type: "success",
-        message: response.data?.message || "Vote recorded successfully.",
-      });
-    } catch (requestError) {
-      const status = requestError.response?.status;
-      const backendMessage = requestError.response?.data?.message;
+    }
 
-      if (status === 409) {
-        setVotedIds((previous) => ({ ...previous, [ticketId]: true }));
-        setToast({
-          type: "error",
-          message: "You have already voted",
-        });
-      } else if (status === 403) {
-        setToast({
-          type: "error",
-          message: backendMessage || "You cannot vote for this complaint.",
-        });
-      } else {
-        setToast({
-          type: "error",
-          message: getApiErrorMessage(
-            requestError,
-            "Unable to record your vote. Please try again."
-          ),
-        });
-      }
-    } finally {
-      inFlightVoteRef.current = false;
-      setVotingId("");
+    if (typeof votesCount === "number") {
+      const applyUpdate = (list) =>
+        list.map((item) =>
+          item._id === ticketId
+            ? { ...item, votesCount, hasVoted: hasVoted ?? true }
+            : item
+        );
+
+      setSuggestions((previous) => applyUpdate(previous));
+      setDuplicateConflict((previous) =>
+        previous
+          ? { ...previous, matches: applyUpdate(previous.matches) }
+          : previous
+      );
     }
   }
 
@@ -540,9 +480,9 @@ function CreateTicket() {
             {duplicateConflict.matches.length > 0 && (
               <DuplicateMatchesList
                 matches={duplicateConflict.matches}
-                votingId={votingId}
                 votedIds={votedIds}
-                onVote={handleVoteInstead}
+                onVoted={handleMatchVoted}
+                onNotify={setToast}
               />
             )}
           </section>
@@ -591,9 +531,9 @@ function CreateTicket() {
 
                 <DuplicateMatchesList
                   matches={suggestions}
-                  votingId={votingId}
                   votedIds={votedIds}
-                  onVote={handleVoteInstead}
+                  onVoted={handleMatchVoted}
+                  onNotify={setToast}
                 />
               </>
             ) : (

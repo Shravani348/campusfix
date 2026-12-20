@@ -1,0 +1,66 @@
+/* Reusable CampusFix vote button */
+.cf-vote-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--brand-600);
+  border-radius: 8px;
+  background: var(--brand-600);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.cf-vote-button:hover:not(:disabled) {
+  background: var(--brand-700);
+  border-color: var(--brand-700);
+}
+
+.cf-vote-button.voted {
+  border-color: #bbf7d0;
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.cf-vote-button.restricted {
+  border-color: var(--border-strong);
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+}
+
+.cf-vote-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.78;
+}
+
+.cf-vote-button.voted:disabled {
+  opacity: 0.95;
+}
+
+.cf-vote-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cf-vote-button.voted .cf-vote-count {
+  background: rgba(22, 132, 91, 0.14);
+  color: var(--success);
+}
+
+.cf-vote-button.restricted .cf-vote-count {
+  background: #e2e8f0;
+  color: var(--text-primary);
+}

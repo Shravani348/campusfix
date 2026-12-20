@@ -411,38 +411,6 @@
   color: var(--brand-700);
 }
 
-.duplicate-vote-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 13px;
-  border: 1px solid var(--brand-600);
-  border-radius: 8px;
-  background: var(--brand-600);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
-  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-}
-
-.duplicate-vote-button:hover:not(:disabled) {
-  background: var(--brand-700);
-  border-color: var(--brand-700);
-}
-
-.duplicate-vote-button.voted {
-  border-color: #bbf7d0;
-  background: var(--success-bg);
-  color: var(--success);
-}
-
-.duplicate-vote-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.72;
-}
-
 /* Empty duplicate result state. */
 .no-duplicates {
   display: flex;
@@ -530,7 +498,7 @@
   }
 
   .duplicate-details-link,
-  .duplicate-vote-button {
+  .duplicate-ticket-actions .cf-vote-button {
     flex: 1;
     justify-content: center;
   }

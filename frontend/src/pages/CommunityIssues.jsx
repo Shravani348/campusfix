@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Search, Users, RefreshCw, AlertCircle } from "lucide-react";
 
-import { useNavigate } from "react-router-dom";
 import api from "../services/api.js";
+import { useAuth } from "../context/AuthContext.jsx";
+import VoteButton from "../components/VoteButton.jsx";
+import Toast from "../components/technician/Toast.jsx";
 import "./CommunityIssues.css";
 
 // Display readable labels for ticket statuses.
@@ -38,13 +41,15 @@ const formatDate = (date) => {
 
 // Render all community-visible campus complaints.
 function CommunityIssues() {
-  // Navigate to the selected complaint details.
   const navigate = useNavigate();
+  const { user } = useAuth();
+
   const [tickets, setTickets] = useState([]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [toast, setToast] = useState(null);
 
   // Fetch tickets visible to the logged-in reporter.
   const fetchCommunityTickets = async () => {
@@ -72,8 +77,62 @@ function CommunityIssues() {
 
   // Load community complaints when the page opens.
   useEffect(() => {
-    fetchCommunityTickets();
+    let active = true;
+
+    const loadInitialTickets = async () => {
+      try {
+        const response = await api.get("/tickets");
+        if (!active) return;
+
+        const communityTickets = (response.data.tickets || []).filter(
+          (ticket) => ticket.visibility === "community"
+        );
+        setTickets(communityTickets);
+        setError("");
+      } catch (requestError) {
+        if (!active) return;
+        setError(
+          requestError.response?.data?.message ||
+            "Unable to load community issues. Please try again."
+        );
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    loadInitialTickets();
+
+    return () => {
+      active = false;
+    };
   }, []);
+
+  // Update ticket vote count, risk score, priority, and hasVoted live after voting.
+  const handleVoted = ({
+    ticketId,
+    votesCount,
+    riskScore,
+    priority,
+    scoreBreakdown,
+    hasVoted,
+  }) => {
+    setTickets((previous) =>
+      previous.map((ticket) => {
+        if (ticket._id !== ticketId) return ticket;
+
+        return {
+          ...ticket,
+          hasVoted: hasVoted ?? true,
+          votesCount:
+            typeof votesCount === "number" ? votesCount : ticket.votesCount,
+          riskScore:
+            typeof riskScore === "number" ? riskScore : ticket.riskScore,
+          priority: priority || ticket.priority,
+          scoreBreakdown: scoreBreakdown || ticket.scoreBreakdown,
+        };
+      })
+    );
+  };
 
   // Apply search and category filters.
   const filteredTickets = useMemo(() => {
@@ -188,61 +247,83 @@ function CommunityIssues() {
         </div>
       ) : (
         <div className="community-grid">
-          {filteredTickets.map((ticket) => (
-            <article className="community-ticket surface" key={ticket._id}>
-              <div className="community-ticket-top">
-                <span className="community-category">
-                  {categoryLabels[ticket.category] || ticket.category}
-                </span>
+          {filteredTickets.map((ticket) => {
+            const reporterId = ticket.reportedBy?._id || ticket.reportedBy;
+            const isOwner =
+              Boolean(user?.id) &&
+              Boolean(reporterId) &&
+              String(reporterId) === String(user.id);
 
-                <span className={`community-status status-${ticket.status}`}>
-                  {statusLabels[ticket.status] || ticket.status}
-                </span>
-              </div>
+            return (
+              <article className="community-ticket surface" key={ticket._id}>
+                <div className="community-ticket-top">
+                  <span className="community-category">
+                    {categoryLabels[ticket.category] || ticket.category}
+                  </span>
 
-              <h3>{ticket.title}</h3>
+                  <span className={`community-status status-${ticket.status}`}>
+                    {statusLabels[ticket.status] || ticket.status}
+                  </span>
+                </div>
 
-              <p className="community-description">
-                {ticket.description}
-              </p>
+                <h3>{ticket.title}</h3>
 
-              <div className="community-ticket-meta">
-                <span>
-                  <strong>Location:</strong>{" "}
-                  {ticket.building || "Not specified"}
-                  {ticket.room ? `, Room ${ticket.room}` : ""}
-                </span>
+                <p className="community-description">
+                  {ticket.description}
+                </p>
 
-                <span>
-                  <strong>Reported:</strong> {formatDate(ticket.createdAt)}
-                </span>
+                <div className="community-ticket-meta">
+                  <span>
+                    <strong>Location:</strong>{" "}
+                    {ticket.building || "Not specified"}
+                    {ticket.room ? `, Room ${ticket.room}` : ""}
+                  </span>
 
-                <span>
-                  <strong>Reported by:</strong>{" "}
-                  {ticket.reportedBy?.name || "Campus member"}
-                </span>
-              </div>
+                  <span>
+                    <strong>Reported:</strong> {formatDate(ticket.createdAt)}
+                  </span>
 
-              <div className="community-ticket-footer">
-                <span className={`community-priority priority-${ticket.priority}`}>
-                  {ticket.priority || "Unassigned"} priority
-                </span>
+                  <span>
+                    <strong>Reported by:</strong>{" "}
+                    {ticket.reportedBy?.name || "Campus member"}
+                  </span>
+                </div>
 
-                <span className="community-ticket-id">
-                  #{ticket._id.slice(-8).toUpperCase()}
-                </span>
+                <div className="community-ticket-footer">
+                  <div className="community-footer-info">
+                    <span className={`community-priority priority-${ticket.priority}`}>
+                      {ticket.priority || "Unassigned"} priority
+                    </span>
 
-                {/* Open the complete complaint details. */}
-                <button
-                  type="button"
-                  className="community-view-button"
-                  onClick={() => navigate(`/reporter/tickets/${ticket._id}`)}
-                >
-                  View Details
-                </button>
-              </div>
-            </article>
-          ))}
+                    <span className="community-ticket-id">
+                      #{ticket._id.slice(-8).toUpperCase()}
+                    </span>
+                  </div>
+
+                  <div className="community-footer-actions">
+                    <VoteButton
+                      ticketId={ticket._id}
+                      votesCount={ticket.votesCount ?? 0}
+                      hasVoted={Boolean(ticket.hasVoted)}
+                      isOwner={isOwner}
+                      isRestricted={ticket.visibility !== "community"}
+                      onVoted={handleVoted}
+                      onNotify={setToast}
+                    />
+
+                    {/* Open the complete complaint details. */}
+                    <button
+                      type="button"
+                      className="community-view-button"
+                      onClick={() => navigate(`/reporter/tickets/${ticket._id}`)}
+                    >
+                      View Details
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
 
@@ -252,12 +333,10 @@ function CommunityIssues() {
           Showing {filteredTickets.length} of {tickets.length} community issues
         </p>
       )}
+
+      <Toast toast={toast} onClose={() => setToast(null)} />
     </div>
   );
 }
 
 export default CommunityIssues;
-
-
-
-

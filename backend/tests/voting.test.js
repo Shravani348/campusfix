@@ -72,4 +72,44 @@ describe("CampusFix Voting API", () => {
 
     expect(response.statusCode).toBe(403);
   });
+
+  test("GET /api/tickets and GET /api/tickets/:id should reflect hasVoted accurately", async () => {
+    // Before voting: both list and detail endpoints report hasVoted: false.
+    const listBefore = await request(app)
+      .get("/api/tickets")
+      .set("Authorization", `Bearer ${voterToken}`);
+    expect(listBefore.statusCode).toBe(200);
+    const listedBefore = listBefore.body.tickets.find((t) => t._id === ticketId);
+    expect(listedBefore).toBeDefined();
+    expect(listedBefore.hasVoted).toBe(false);
+
+    const detailBefore = await request(app)
+      .get(`/api/tickets/${ticketId}`)
+      .set("Authorization", `Bearer ${voterToken}`);
+    expect(detailBefore.statusCode).toBe(200);
+    expect(detailBefore.body.ticket.hasVoted).toBe(false);
+
+    // Vote once.
+    const voteResponse = await request(app)
+      .post(`/api/votes/${ticketId}/vote`)
+      .set("Authorization", `Bearer ${voterToken}`);
+    expect(voteResponse.statusCode).toBe(200);
+
+    // After voting: both list and detail endpoints report hasVoted: true.
+    const listAfter = await request(app)
+      .get("/api/tickets")
+      .set("Authorization", `Bearer ${voterToken}`);
+    expect(listAfter.statusCode).toBe(200);
+    const listedAfter = listAfter.body.tickets.find((t) => t._id === ticketId);
+    expect(listedAfter).toBeDefined();
+    expect(listedAfter.hasVoted).toBe(true);
+    expect(listedAfter.votesCount).toBe(1);
+
+    const detailAfter = await request(app)
+      .get(`/api/tickets/${ticketId}`)
+      .set("Authorization", `Bearer ${voterToken}`);
+    expect(detailAfter.statusCode).toBe(200);
+    expect(detailAfter.body.ticket.hasVoted).toBe(true);
+    expect(detailAfter.body.ticket.votesCount).toBe(1);
+  });
 });

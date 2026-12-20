@@ -1,4 +1,5 @@
 const Ticket = require("../models/Ticket");
+const Vote = require("../models/Vote");
 const ActivityLog = require("../models/ActivityLog");
 
 const {
@@ -137,12 +138,32 @@ const getTickets = async (req, res) => {
     const tickets = await Ticket.find(filter)
       .populate("reportedBy", "name designation")
       .populate("assignedTo", "name designation")
-      .sort({ riskScore: -1, createdAt: -1 });
+      .sort({ riskScore: -1, createdAt: -1 })
+      .lean();
+
+    const ticketIds = tickets.map((ticket) => ticket._id);
+    const userVotes = ticketIds.length > 0
+      ? await Vote.find({
+          userId: req.user.id,
+          ticketId: { $in: ticketIds },
+        })
+          .select("ticketId")
+          .lean()
+      : [];
+
+    const votedTicketIds = new Set(
+      userVotes.map((vote) => vote.ticketId.toString())
+    );
+
+    const ticketsWithVoteState = tickets.map((ticket) => ({
+      ...ticket,
+      hasVoted: votedTicketIds.has(ticket._id.toString()),
+    }));
 
     return res.status(200).json({
       success: true,
-      count: tickets.length,
-      tickets,
+      count: ticketsWithVoteState.length,
+      tickets: ticketsWithVoteState,
     });
   } catch (error) {
     console.error("Get tickets error:", error.message);
@@ -197,9 +218,19 @@ const getTicketById = async (req, res) => {
       });
     }
 
+    const hasVoted = Boolean(
+      await Vote.exists({
+        ticketId: ticket._id,
+        userId: req.user.id,
+      })
+    );
+
     return res.status(200).json({
       success: true,
-      ticket,
+      ticket: {
+        ...ticket.toObject(),
+        hasVoted,
+      },
     });
   } catch (error) {
     console.error("Get ticket error:", error.message);

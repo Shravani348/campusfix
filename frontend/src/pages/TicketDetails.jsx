@@ -8,7 +8,6 @@ import {
   RefreshCw,
   UserRound,
   AlertTriangle,
-  ThumbsUp,
 } from "lucide-react";
 
 import api from "../services/api";
@@ -21,6 +20,7 @@ import {
 } from "../utils/ticketFormatters.js";
 import ConfirmDialog from "../components/technician/ConfirmDialog.jsx";
 import Toast from "../components/technician/Toast.jsx";
+import VoteButton from "../components/VoteButton.jsx";
 import "./TicketDetails.css";
 
 // Convert database values into readable labels.
@@ -183,6 +183,30 @@ function TicketDetails() {
       inFlightConfirmRef.current = false;
       setConfirming(false);
     }
+  };
+
+  // Update vote count, risk score, priority, breakdown, and hasVoted live after voting.
+  const handleVoted = ({
+    votesCount,
+    riskScore,
+    priority,
+    scoreBreakdown,
+    hasVoted,
+  }) => {
+    setTicket((previous) => {
+      if (!previous) return previous;
+
+      return {
+        ...previous,
+        hasVoted: hasVoted ?? true,
+        votesCount:
+          typeof votesCount === "number" ? votesCount : previous.votesCount,
+        riskScore:
+          typeof riskScore === "number" ? riskScore : previous.riskScore,
+        priority: priority || previous.priority,
+        scoreBreakdown: scoreBreakdown || previous.scoreBreakdown,
+      };
+    });
   };
 
   // Show a loading state while the API request is running.
@@ -475,12 +499,25 @@ function TicketDetails() {
           </section>
 
           <section className="ticket-details-card surface">
-            <div className="ticket-votes">
-              <ThumbsUp size={19} />
+            <h2 className="ticket-votes-heading">Community Support</h2>
+            <div className="ticket-votes-panel">
               <div>
                 <strong>{ticket.votesCount ?? 0}</strong>
-                <span>Community Votes</span>
+                <span>
+                  {(ticket.votesCount ?? 0) === 1 ? "Community Vote" : "Community Votes"}
+                </span>
               </div>
+
+              <VoteButton
+                ticketId={ticket._id}
+                votesCount={ticket.votesCount ?? 0}
+                hasVoted={Boolean(ticket.hasVoted)}
+                isOwner={isOriginalReporter}
+                isRestricted={ticket.visibility !== "community"}
+                label="Support"
+                onVoted={handleVoted}
+                onNotify={setToast}
+              />
             </div>
           </section>
         </aside>
