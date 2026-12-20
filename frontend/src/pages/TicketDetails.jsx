@@ -23,8 +23,12 @@ import Toast from "../components/technician/Toast.jsx";
 import VoteButton from "../components/VoteButton.jsx";
 import "./TicketDetails.css";
 
-// Convert database values into readable labels.
+// Convert database values into readable labels safely.
 const formatLabel = (value = "") => {
+  if (typeof value !== "string" || !value.trim()) {
+    return "Not provided";
+  }
+
   return value
     .replaceAll("_", " ")
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -102,7 +106,15 @@ function TicketDetails() {
       setError("");
 
       const response = await api.get(`/tickets/${id}`);
-      setTicket(response.data?.ticket || null);
+      const fetchedTicket = response.data?.ticket;
+
+      if (!fetchedTicket) {
+        setTicket(null);
+        setError("Complaint data could not be loaded. Please try again.");
+        return;
+      }
+
+      setTicket(fetchedTicket);
     } catch (err) {
       setTicket(null);
       setError(
@@ -129,7 +141,14 @@ function TicketDetails() {
         const response = await api.get(`/tickets/${id}`);
         if (!active) return;
 
-        setTicket(response.data?.ticket || null);
+        const fetchedTicket = response.data?.ticket;
+        if (!fetchedTicket) {
+          setTicket(null);
+          setError("Complaint data could not be loaded. Please try again.");
+          return;
+        }
+
+        setTicket(fetchedTicket);
         setError("");
       } catch (err) {
         if (!active) return;
@@ -252,7 +271,36 @@ function TicketDetails() {
     );
   }
 
-  if (!ticket) return null;
+  if (!ticket) {
+    return (
+      <div className="ticket-details-state surface" role="alert">
+        <AlertTriangle size={28} className="ticket-error-icon" />
+        <h3>Unable to open ticket</h3>
+        <p>Complaint data could not be loaded. Please try again.</p>
+
+        <div className="ticket-state-actions">
+          {isValidTicketId(id) && (
+            <button
+              className="ticket-primary-button"
+              type="button"
+              onClick={() => fetchTicket()}
+            >
+              <RefreshCw size={16} />
+              Try again
+            </button>
+          )}
+
+          <button
+            className="ticket-secondary-button"
+            type="button"
+            onClick={() => navigate("/reporter/reports")}
+          >
+            Back to reports
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const riskFactors = ticket.scoreBreakdown || {};
   const reporterId = ticket.reportedBy?._id || ticket.reportedBy;

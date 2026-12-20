@@ -112,4 +112,31 @@ describe("CampusFix Voting API", () => {
     expect(detailAfter.body.ticket.hasVoted).toBe(true);
     expect(detailAfter.body.ticket.votesCount).toBe(1);
   });
+
+  test("GET /api/tickets/:id returns complete fields for an unassigned and voted ticket", async () => {
+    await request(app)
+      .post(`/api/votes/${ticketId}/vote`)
+      .set("Authorization", `Bearer ${voterToken}`);
+
+    const response = await request(app)
+      .get(`/api/tickets/${ticketId}`)
+      .set("Authorization", `Bearer ${voterToken}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.ticket.assignedTo).toBeNull();
+    expect(response.body.ticket.reportedBy).toBeDefined();
+    expect(response.body.ticket.scoreBreakdown).toBeDefined();
+    expect(response.body.ticket.hasVoted).toBe(true);
+    expect(response.body.ticket.votesCount).toBe(1);
+
+    const ownerResponse = await request(app)
+      .get(`/api/tickets/${ticketId}`)
+      .set("Authorization", `Bearer ${reporterToken}`);
+
+    expect(ownerResponse.statusCode).toBe(200);
+    expect(ownerResponse.body.ticket.assignedTo).toBeNull();
+    expect(ownerResponse.body.ticket.hasVoted).toBe(false);
+    expect(ownerResponse.body.ticket.votesCount).toBe(1);
+  });
 });
