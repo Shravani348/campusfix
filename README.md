@@ -11,7 +11,7 @@
 ![Risk score breakdown](docs/screenshots/01-risk-breakdown.png)
 *An exposed-wire report scored 52 / 75. The safety override forces Critical priority, and the breakdown shows exactly why.*
 
-**Demo video:** <!-- TODO: paste link -->  
+
 **Jump to:** [See it work](#see-it-work) · [Problems I solved](#problems-i-solved) · [How it works](#how-the-main-logic-works) · [Setup](#setup) · [AI with Code0](#ai-development-with-code0) · [DEVLOG](DEVLOG.md)
 
 ## Why this project
