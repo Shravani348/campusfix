@@ -202,19 +202,6 @@ npm install
 npm run dev                 # http://localhost:5173 (proxies /api to port 5000)
 ```
 
-## Demo accounts
-
-<!-- TODO (tomorrow): confirm each login works, then fill this in -->
-
-| Role | Email | Password |
-|---|---|---|
-| Admin | | |
-| Technician | | |
-| Reporter 1 | | |
-| Reporter 2 | | |
-
-**Suggested demo path:** as Reporter 1, report "Sparks from exposed switchboard" (it ranks Critical). As Reporter 2, report a near-identical water leak and see the duplicate panel, then vote instead. As Admin, assign a technician. As Technician, resolve. As Reporter 1, confirm.
-
 ## Testing
 
 ```bash
