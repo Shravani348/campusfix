@@ -51,7 +51,7 @@ Campus problems (a broken lift, a leaking pipe, sparking wiring) are reported ov
 
 ### 1. Duplicates are blocked and turned into votes
 ![Duplicate panel](docs/screenshots/02-duplicate-panel.png)
-A new report in the same room is compared with open community tickets. Matches are shown with a similarity score (62% and 50% here). Building and room are normalised, so "Main building" still matches "Main Building". The user votes on the existing ticket instead of filing a second one.
+A new report in the same room is compared with open community tickets. Matches are shown with a similarity score. Building and room are normalised, so "Main building" still matches "Main Building". The user votes on the existing ticket instead of filing a second one.
 
 ### 2. The community votes, once each
 ![Community voting](docs/screenshots/03-community-voting.png)
